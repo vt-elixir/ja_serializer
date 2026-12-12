@@ -114,10 +114,10 @@ defmodule JaSerializer.JsonApiSpec.ResourceObjectTest do
         %{},
         meta: %{copyright: 2015}
       )
-      |> Poison.encode!()
-      |> Poison.decode!(keys: :atoms)
+      |> Jason.encode!()
+      |> Jason.decode!(keys: :atoms)
 
-    assert results == Poison.decode!(@expected, keys: :atoms)
+    assert results == Jason.decode!(@expected, keys: :atoms)
   end
 
   test "it serializes properly using behaviour", %{article: article} do
@@ -128,9 +128,9 @@ defmodule JaSerializer.JsonApiSpec.ResourceObjectTest do
         %{},
         meta: %{copyright: 2015}
       )
-      |> Poison.encode!()
-      |> Poison.decode!(keys: :atoms)
+      |> Jason.encode!()
+      |> Jason.decode!(keys: :atoms)
 
-    assert results == Poison.decode!(@expected, keys: :atoms)
+    assert results == Jason.decode!(@expected, keys: :atoms)
   end
 end

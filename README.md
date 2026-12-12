@@ -1,7 +1,7 @@
 JaSerializer
 ============
 
-[![Build Status](https://travis-ci.org/vt-elixir/ja_serializer.svg?branch=master)](https://travis-ci.org/vt-elixir/ja_serializer)
+[![CI](https://github.com/vt-elixir/ja_serializer/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/vt-elixir/ja_serializer/actions/workflows/ci.yml)
 [![Hex Version](https://img.shields.io/hexpm/v/ja_serializer.svg)](https://hex.pm/packages/ja_serializer)
 [![Inline docs](http://inch-ci.org/github/vt-elixir/ja_serializer.svg)](http://inch-ci.org/github/vt-elixir/ja_serializer)
 

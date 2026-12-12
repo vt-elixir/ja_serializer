@@ -237,10 +237,10 @@ defmodule JaSerializer.JsonApiSpec.CompoundDocumentTest do
 
     results =
       JaSerializer.format(ArticleSerializer, page, conn, [])
-      |> Poison.encode!()
-      |> Poison.decode!(keys: :atoms)
+      |> Jason.encode!()
+      |> Jason.decode!(keys: :atoms)
 
-    expected = Poison.decode!(@expected, keys: :atoms)
+    expected = Jason.decode!(@expected, keys: :atoms)
 
     assert results[:links] == expected[:links]
     assert hashset.(results[:included]) == hashset.(expected[:included])
@@ -254,10 +254,10 @@ defmodule JaSerializer.JsonApiSpec.CompoundDocumentTest do
 
     results =
       JaSerializer.format(PostSerializer, page, conn, [])
-      |> Poison.encode!()
-      |> Poison.decode!(keys: :atoms)
+      |> Jason.encode!()
+      |> Jason.decode!(keys: :atoms)
 
-    expected = Poison.decode!(@expected, keys: :atoms)
+    expected = Jason.decode!(@expected, keys: :atoms)
 
     assert results[:links] == expected[:links]
     assert hashset.(results[:included]) == hashset.(expected[:included])
@@ -270,8 +270,8 @@ defmodule JaSerializer.JsonApiSpec.CompoundDocumentTest do
        %{page: page, conn: conn} do
     results =
       JaSerializer.format(PostSerializer, page, conn, relationships: false)
-      |> Poison.encode!()
-      |> Poison.decode!(keys: :atoms)
+      |> Jason.encode!()
+      |> Jason.decode!(keys: :atoms)
 
     refute results[:included]
     refute results[:data][:relationships]

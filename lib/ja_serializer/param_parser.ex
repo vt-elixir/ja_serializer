@@ -12,16 +12,6 @@ defimpl JaSerializer.ParamParser, for: List do
   def parse(list), do: Enum.map(list, &JaSerializer.ParamParser.parse/1)
 end
 
-# Pass built in data types through
-defimpl JaSerializer.ParamParser,
-  for: [BitString, Integer, Float, Atom, Function, PID, Port, Reference, Tuple] do
-  def parse(data), do: data
-end
-
-defimpl JaSerializer.ParamParser, for: Plug.Upload do
-  def parse(data), do: data
-end
-
 defimpl JaSerializer.ParamParser, for: Map do
   def parse(map) do
     Enum.reduce(map, %{}, fn {key, val}, map ->

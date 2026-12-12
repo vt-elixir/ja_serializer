@@ -7,7 +7,7 @@ defmodule Bar do
 end
 
 defmodule BarSerializer do
-  use JaSerializer.Serializer
+  use JaSerializer
 
   def type, do: "bar"
 
@@ -20,7 +20,7 @@ defmodule BarSerializer do
 end
 
 defmodule FooSerializer do
-  use JaSerializer.Serializer
+  use JaSerializer
 
   def type, do: "foo"
 
@@ -78,7 +78,7 @@ defmodule Benchmark do
   def run do
     [x, y] = System.argv() |> Enum.map(&parse_int!/1)
 
-    tc_avg(FooSerializer, :format, [generate(x, y)], 25)
+    tc_avg(JaSerializer, :format, [FooSerializer, generate(x, y)], 25)
     |> humanize
   end
 end

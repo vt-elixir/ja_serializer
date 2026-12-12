@@ -5,7 +5,7 @@ defmodule JaSerializer.Mixfile do
     [
       app: :ja_serializer,
       version: "0.18.2",
-      elixir: "~> 1.10",
+      elixir: "~> 1.15",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       consolidate_protocols: Mix.env() != :test,
@@ -25,7 +25,7 @@ defmodule JaSerializer.Mixfile do
     [
       {:inflex, "~> 2.0"},
       {:plug, "> 1.0.0"},
-      {:poison, ">= 1.4.0", only: [:docs, :test]},
+      {:jason, "~> 1.4", only: [:dev, :docs, :test]},
       {:ecto, "~> 1.1 or ~> 2.0 or ~> 3.0", only: :test},
       {:earmark, "~> 1.4", only: :dev},
       {:inch_ex, "~> 2.0", only: :docs},
