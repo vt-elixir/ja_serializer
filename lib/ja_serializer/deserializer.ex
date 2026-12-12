@@ -26,7 +26,7 @@ defmodule JaSerializer.Deserializer do
 
   Just include in your plug stack _after_ a json parser:
 
-      plug Plug.Parsers, parsers: [:json], json_decoder: Poison
+      plug Plug.Parsers, parsers: [:json], json_decoder: Jason
       plug JaSerializer.Deserializer
 
   """

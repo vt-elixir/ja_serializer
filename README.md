@@ -6,7 +6,7 @@ JaSerializer
 [![Inline docs](http://inch-ci.org/github/vt-elixir/ja_serializer.svg)](http://inch-ci.org/github/vt-elixir/ja_serializer)
 
 jsonapi.org formatting of Elixir data structures suitable for serialization by
-libraries such as Poison.
+libraries such as Jason.
 
 ## Usage
 
@@ -88,7 +88,7 @@ OR provide a `field` option
 ```elixir
 MyApp.ArticleSerializer
 |> JaSerializer.format(struct, conn)
-|> Poison.encode!
+|> Jason.encode!
 ```
 
 ### Formatting options
@@ -183,14 +183,14 @@ end
 
 To use the Phoenix `accepts` plug you must configure Plug to handle the
 "application/vnd.api+json" mime type and Phoenix to serialize json-api with
-Poison.
+Jason.
 
 Depending on your version of Plug add the following to `config.exs`:
 
 Plug ~> "1.2.0"
 ```elixir
 config :phoenix, :format_encoders,
-  "json-api": Poison
+  "json-api": Jason
 
 config :mime, :types, %{
   "application/vnd.api+json" => ["json-api"]
@@ -207,7 +207,7 @@ mix deps.get
 Plug < "1.2.0"
 ```elixir
 config :phoenix, :format_encoders,
-  "json-api": Poison
+  "json-api": Jason
 
 config :plug, :mimes, %{
   "application/vnd.api+json" => ["json-api"]
@@ -256,7 +256,7 @@ If you're rendering both JSON-API and HTML, you need to include the `html` optio
 ```elixir
 config :phoenix, :format_encoders,
   html: Phoenix.Template.HTML,
-  "json-api": Poison
+  "json-api": Jason
 ```
 
 ## Testing controllers
@@ -279,7 +279,7 @@ defmodule Sample.SomeControllerTest do
   end
 
   test "create action", %{conn: conn} do
-    params = Poison.encode!(%{data: %{attributes: @valid_attrs}})
+    params = Jason.encode!(%{data: %{attributes: @valid_attrs}})
     conn = post conn, "/some_resource", params
 
     ...

@@ -55,7 +55,7 @@ defmodule JaSerializer.DSL do
 
       post
       |> PostSerializer.format
-      |> Poison.encode!
+      |> Jason.encode!
 
   When `use`ing JaSerializer.DSL the default implementations of the `links/2`,
   `attributes/2`, and `relationships/2` callbacks will be defined on your module.
