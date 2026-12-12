@@ -1,6 +1,6 @@
 defmodule JaSerializer.ContentTypeNegotiationTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
 
   defmodule ExamplePlug do
     use Plug.Builder

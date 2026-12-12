@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Breaking
+  * Elixir 1.14 and earlier no longer supported.
+
 ## v0.18.2
 
 ### Bug fixes

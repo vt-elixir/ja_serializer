@@ -1,10 +1,10 @@
 defmodule JaSerializer.DeserializerTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Conn
 
   defmodule ExamplePlug do
     use Plug.Builder
-    plug(Plug.Parsers, parsers: [:json], json_decoder: Poison)
+    plug(Plug.Parsers, parsers: [:json], json_decoder: Jason)
     plug(JaSerializer.Deserializer)
     plug(:return)
 
@@ -34,7 +34,7 @@ defmodule JaSerializer.DeserializerTest do
   end
 
   test "converts non-jsonapi.org format params" do
-    req_body = Poison.encode!(%{"some-nonsense" => "yup"})
+    req_body = Jason.encode!(%{"some-nonsense" => "yup"})
 
     conn =
       Plug.Test.conn("POST", "/", req_body)
@@ -47,7 +47,7 @@ defmodule JaSerializer.DeserializerTest do
 
   test "converts attribute key names" do
     req_body =
-      Poison.encode!(%{
+      Jason.encode!(%{
         "data" => %{
           "attributes" => %{
             "some-nonsense" => true,
@@ -71,7 +71,7 @@ defmodule JaSerializer.DeserializerTest do
   end
 
   test "converts query param key names - dasherized" do
-    req_body = Poison.encode!(%{"data" => %{}})
+    req_body = Jason.encode!(%{"data" => %{}})
 
     conn =
       Plug.Test.conn("POST", "/?page[page-size]=2", req_body)
@@ -85,7 +85,7 @@ defmodule JaSerializer.DeserializerTest do
   test "converts query param key names - underscored" do
     Application.put_env(:ja_serializer, :key_format, :underscored)
 
-    req_body = Poison.encode!(%{"data" => %{}})
+    req_body = Jason.encode!(%{"data" => %{}})
 
     conn =
       Plug.Test.conn("POST", "/?page[page_size]=2", req_body)
@@ -98,7 +98,7 @@ defmodule JaSerializer.DeserializerTest do
 
   test "retains payload type" do
     req_body =
-      Poison.encode!(%{
+      Jason.encode!(%{
         "data" => %{
           "type" => "foo"
         }

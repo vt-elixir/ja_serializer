@@ -17,7 +17,11 @@ defmodule JaSerializer.Formatter.AttributeTest do
     def attributes(data, _), do: data
   end
 
-  defimpl JaSerializer.Formatter, for: [Example, Map] do
+  defimpl JaSerializer.Formatter, for: Example do
+    def format(%{foo: foo, bar: bar}), do: [foo, bar] |> Enum.join("")
+  end
+
+  defimpl JaSerializer.Formatter, for: Map do
     def format(%{foo: foo, bar: bar}), do: [foo, bar] |> Enum.join("")
     def format(%{} = map), do: map
   end
