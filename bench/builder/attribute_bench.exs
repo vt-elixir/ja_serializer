@@ -53,7 +53,7 @@ defmodule Builder.AttributeBench do
 
   bench(
     "fields opts for correct serializer big data",
-    [context: data_opts(@small, fields: %{"widget" => "key_1,key_5"})],
+    [context: data_opts(@big, fields: %{"widget" => "key_1,key_5"})],
     do: JaSerializer.Builder.Attribute.build(context)
   )
 
@@ -70,7 +70,7 @@ defmodule Builder.AttributeBench do
   )
 
   defmodule Serializer do
-    def type, do: "widget"
+    def type(_, _), do: "widget"
     def attributes(data, _), do: data
   end
 
