@@ -35,5 +35,5 @@ defmodule JaSerializer.ParamParser.Utils do
   end
 
   defp dash_to_underscore(key), do: String.replace(key, "-", "_")
-  defp uppercase_to_underscore(key), do: Inflex.underscore(key)
+  defp uppercase_to_underscore(key), do: JaSerializer.Inflector.underscore(key)
 end

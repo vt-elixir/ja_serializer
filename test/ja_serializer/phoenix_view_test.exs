@@ -42,21 +42,6 @@ defmodule JaSerializer.PhoenixViewTest do
              "warning: Please use index.json-api instead. This will stop working in a future version."
   end
 
-  test "render conn, index.json-api, articles: models", c do
-    error_output =
-      capture_io(:stderr, fn ->
-        json =
-          @view.render("index.json-api", conn: %{}, articles: [c[:m1], c[:m2]])
-
-        assert [a1, _a2] = json["data"]
-        assert Map.has_key?(a1, "id")
-        assert Map.has_key?(a1, "attributes")
-      end)
-
-    assert error_output =~
-             "Passing data via `:model`, `:articles` or `:article`"
-  end
-
   test "render conn, index.json-api, model: model with custom pagination", c do
     json =
       @view.render(
@@ -146,16 +131,12 @@ defmodule JaSerializer.PhoenixViewTest do
              "warning: Please use show.json-api instead. This will stop working in a future version.\n"
   end
 
-  test "render conn, show.json-api, article: model", c do
-    error_output =
-      capture_io(:stderr, fn ->
-        json = @view.render("show.json-api", conn: %{}, article: c[:m1])
-        assert Map.has_key?(json["data"], "id")
-        assert Map.has_key?(json["data"], "attributes")
-      end)
-
-    assert error_output =~
-             "Passing data via `:model`, `:articles` or `:article`"
+  test "render raises when the resource is not passed as :data", c do
+    for key <- [:model, :article, :articles] do
+      assert_raise ArgumentError, ~r/passed to render as `:data`/, fn ->
+        @view.render("show.json-api", %{:conn => %{}, key => c[:m1]})
+      end
+    end
   end
 
   test "render conn, 'errors.json-api', data: changeset" do

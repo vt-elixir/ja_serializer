@@ -234,7 +234,7 @@ defmodule JaSerializer.Serializer do
   end
 
   defp pluralize_type(type, true),
-    do: Inflex.pluralize(type)
+    do: JaSerializer.Inflector.pluralize(type)
 
   defp pluralize_type(type, _bool), do: type
 
