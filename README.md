@@ -123,21 +123,68 @@ and pass the result of `conn.query_params["fields"]` as this option.
 
 ## Phoenix Usage
 
-For an example of starting with Phoenix's JSON generator and updating
-to work with JaSerializer, see [Getting Started with Phoenix](https://github.com/vt-elixir/ja_serializer/wiki/Getting-Started-with-Phoenix).
+`JaSerializer.PhoenixView` defines the `render/2` functions Phoenix needs to
+render your serializer. It does not require the `phoenix_view` package or Ecto.
 
-Simply `use JaSerializer.PhoenixView` in your view (or in the Web module) and
-define your serializer as above.
+First, set up the `json-api` format as described in [Configuration](#configuration).
 
-The `render("index.json-api", data)` and `render("show.json-api", data)` are defined
+Then tell your controllers which view to render for that format. With the
+"View" suffix, `ArticleController` renders `ArticleView`. In a generated Phoenix
+1.7+ app, add it to the `controller` function in `lib/phoenix_example_web.ex`:
+
+```elixir
+def controller do
+  quote do
+    use Phoenix.Controller, formats: [:html, :json, "json-api": "View"]
+    # ...
+  end
+end
+```
+
+You can also choose the view in a single controller:
+
+```elixir
+plug :put_view, "json-api": PhoenixExampleWeb.ArticleView
+```
+
+Finally, `use JaSerializer.PhoenixView` in your view and define your serializer
+as above:
+
+```elixir
+defmodule PhoenixExampleWeb.ArticleView do
+  use JaSerializer.PhoenixView
+
+  attributes [:title]
+
+  has_many :comments,
+    serializer: PhoenixExampleWeb.CommentView,
+    include: false,
+    identifiers: :when_included
+  #has_many, etc.
+end
+```
+
+New Phoenix apps do not define `use PhoenixExampleWeb, :view`, and you don't need
+it here. Apps that still have it can keep using it alongside
+`JaSerializer.PhoenixView`.
+
+The resource type is inferred from the module name without its "View" or
+"Serializer" suffix, so `ArticleView` has the type `"article"`. If you name your
+modules differently (eg: `ArticleJSON`), define the type yourself:
+
+```elixir
+def type, do: "article"
+```
+
+The `index.json-api`, `show.json-api` and `errors.json-api` templates are defined
 for you. You can just call render as normal from your controller.
 
 By specifying `include`s when calling the render function, you can override
 the `include: false` in the ArticleView.
 
 ```elixir
-defmodule PhoenixExample.ArticlesController do
-  use PhoenixExample.Web, :controller
+defmodule PhoenixExampleWeb.ArticleController do
+  use PhoenixExampleWeb, :controller
 
   def index(conn, _params) do
     render conn, "index.json-api", data: Repo.all(Article)
@@ -164,18 +211,27 @@ defmodule PhoenixExample.ArticlesController do
     end
   end
 end
+```
 
-defmodule PhoenixExample.ArticlesView do
-  use PhoenixExample.Web, :view
-  use JaSerializer.PhoenixView # Or use in web/web.ex
+### Without `JaSerializer.PhoenixView`
+
+If you prefer to be explicit, `use JaSerializer` and define `render/2` yourself:
+
+```elixir
+defmodule PhoenixExampleWeb.ArticleView do
+  use JaSerializer
 
   attributes [:title]
 
-  has_many :comments,
-    serializer: PhoenixExample.CommentsView,
-    include: false,
-    identifiers: :when_included
-  #has_many, etc.
+  def render(template, %{data: data, conn: conn} = assigns)
+      when template in ["index.json-api", "show.json-api"] do
+    JaSerializer.format(__MODULE__, data, conn, assigns[:opts] || [])
+  end
+
+  # Only needed if you render changeset errors with this view
+  def render("errors.json-api", %{data: changeset}) do
+    JaSerializer.EctoErrorSerializer.format(changeset)
+  end
 end
 ```
 
@@ -244,19 +300,18 @@ end
 ```
 
 If you're rendering JSON API errors, like `404.json-api`, then you _must_ add `json-api`
-to the `accepts` of your `render_errors` within your existing configuration in `config.exs`, like so:
+to the `formats` of your `render_errors` within your existing configuration in `config.exs`, like so:
 
 ```elixir
-config :phoenix, PhoenixExample.Endpoint,
-  render_errors: [view: PhoenixExample.ErrorView, accepts: ~w(html json json-api)]
-```
-
-If you're rendering both JSON-API and HTML, you need to include the `html` option in the config:
-
-```elixir
-config :phoenix, :format_encoders,
-  html: Phoenix.Template.HTML,
-  "json-api": Jason
+config :phoenix_example, PhoenixExampleWeb.Endpoint,
+  render_errors: [
+    formats: [
+      html: PhoenixExampleWeb.ErrorHTML,
+      json: PhoenixExampleWeb.ErrorJSON,
+      "json-api": PhoenixExampleWeb.ErrorJSON
+    ],
+    layout: false
+  ]
 ```
 
 ## Testing controllers

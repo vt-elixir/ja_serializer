@@ -24,8 +24,7 @@ defmodule JaSerializer do
   If using JaSerializer with Phoenix, your normal entry point is
   `JaSerializer.PhoenixView`, eg:
 
-      defmodule MyApp.PostView do
-        use MyApp.Web, :view
+      defmodule MyAppWeb.PostView do
         use JaSerializer.PhoenixView
         # ...
       end
