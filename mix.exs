@@ -23,7 +23,6 @@ defmodule JaSerializer.Mixfile do
 
   defp deps do
     [
-      {:inflex, "~> 2.0"},
       {:plug, "> 1.0.0"},
       {:jason, "~> 1.4", only: [:dev, :docs, :test]},
       {:ecto, "~> 3.0", only: :test},

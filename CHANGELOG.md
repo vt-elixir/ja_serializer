@@ -8,6 +8,9 @@
     name of its type (eg: `:article` or `:articles`), which was deprecated in
     v0.8.0. Use `:data` instead. Rendering without `:data` now raises an
     `ArgumentError`.
+  * Removed the `inflex` dependency, which is unmaintained and does not compile
+    on Elixir 1.18 with OTP 28. Keys and types are formatted as before. If your
+    app calls `Inflex` directly, add it to your own dependencies. - #350
 
 ## v0.18.2
 

@@ -1,6 +1,8 @@
 defmodule JaSerializer.Formatter.Utils do
   @moduledoc false
 
+  alias JaSerializer.Inflector
+
   @doc false
   def put_if_present(dict, _key, nil), do: dict
   def put_if_present(dict, _key, []), do: dict
@@ -60,7 +62,7 @@ defmodule JaSerializer.Formatter.Utils do
   @doc false
   def do_format_key(key, :underscored), do: key
   def do_format_key(key, :dasherized), do: String.replace(key, "_", "-")
-  def do_format_key(key, :camel_cased), do: Inflex.camelize(key, :lower)
+  def do_format_key(key, :camel_cased), do: Inflector.camelize(key)
 
   def do_format_key(key, {:custom, module, fun}), do: apply(module, fun, [key])
 
@@ -78,7 +80,7 @@ defmodule JaSerializer.Formatter.Utils do
   @doc false
   def do_format_type(string, :dasherized), do: dasherize(string)
   def do_format_type(string, :underscored), do: underscore(string)
-  def do_format_type(string, :camel_cased), do: Inflex.camelize(string, :lower)
+  def do_format_type(string, :camel_cased), do: Inflector.camelize(string)
 
   def do_format_type(string, {:custom, module, fun}),
     do: apply(module, fun, [string])
