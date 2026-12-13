@@ -8,6 +8,11 @@
     name of its type (eg: `:article` or `:articles`), which was deprecated in
     v0.8.0. Use `:data` instead. Rendering without `:data` now raises an
     `ArgumentError`.
+  * `JaSerializer.PhoenixView` no longer renders `index.json`, `show.json` and
+    `errors.json`, which have been printing deprecation warnings. Use
+    `index.json-api`, `show.json-api` and `errors.json-api` instead. If you
+    render with an atom (eg: `render(conn, :show, data: article)`), make sure the
+    request format is `json-api`.
   * Removed the `inflex` dependency, which is unmaintained and does not compile
     on Elixir 1.18 with OTP 28. Keys and types are formatted as before. If your
     app calls `Inflex` directly, add it to your own dependencies. - #350

@@ -1,25 +1,36 @@
 defmodule JaSerializer.PhoenixView do
   @moduledoc """
-  Use in your Phoenix.View to render jsonapi.org spec json.
+  Use in a Phoenix view module to render jsonapi.org spec json.
+
+  Defines `render/2` for the `index.json-api`, `show.json-api` and
+  `errors.json-api` templates. This is all Phoenix needs to render a view, so
+  neither the `phoenix_view` package nor Ecto is required.
 
   See JaSerializer.Serializer for documentation on defining your serializer.
 
   ## Usage example
 
-      defmodule PhoenixExample.ArticleView do
-        use PhoenixExample.Web, :view
-        use JaSerializer.PhoenixView # Or use in web/web.ex
+  Tell your controllers to use the "View" suffix for the `json-api` format, so
+  that `ArticleController` renders `ArticleView`. In a generated Phoenix app this
+  is in the `controller` function of `lib/phoenix_example_web.ex`:
+
+      use Phoenix.Controller, formats: [:html, :json, "json-api": "View"]
+
+  Then define the view and controller:
+
+      defmodule PhoenixExampleWeb.ArticleView do
+        use JaSerializer.PhoenixView
 
         attributes [:title]
 
         has_many :comments,
-          serializer: PhoenixExample.CommentsView,
+          serializer: PhoenixExampleWeb.CommentView,
           include: false,
           identifiers: :when_included
       end
 
-      defmodule PhoenixExample.ArticlesController do
-        use PhoenixExample.Web, :controller
+      defmodule PhoenixExampleWeb.ArticleController do
+        use PhoenixExampleWeb, :controller
 
         def index(conn, _params) do
           render conn, "index.json-api", data: Repo.all(Article)
@@ -62,46 +73,6 @@ defmodule JaSerializer.PhoenixView do
       end
 
       def render("errors.json-api", data) do
-        JaSerializer.PhoenixView.render_errors(data)
-      end
-
-      # These will be deprecated in the future
-      def render("index.json", data) do
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: Please use index.json-api instead. This will stop working in a future version.\n"
-          ])
-        )
-
-        JaSerializer.PhoenixView.render(__MODULE__, data)
-      end
-
-      def render("show.json", data) do
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: Please use show.json-api instead. This will stop working in a future version.\n"
-          ])
-        )
-
-        JaSerializer.PhoenixView.render(__MODULE__, data)
-      end
-
-      def render("errors.json", data) do
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: Please use errors.json-api instead. This will stop working in a future version.\n"
-          ])
-        )
-
         JaSerializer.PhoenixView.render_errors(data)
       end
     end

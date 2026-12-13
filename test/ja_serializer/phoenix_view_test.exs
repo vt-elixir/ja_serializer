@@ -1,8 +1,6 @@
 defmodule JaSerializer.PhoenixViewTest do
   use ExUnit.Case
 
-  import ExUnit.CaptureIO
-
   defmodule PhoenixExample.ArticleView do
     use JaSerializer.PhoenixView
     attributes([:title])
@@ -26,20 +24,6 @@ defmodule JaSerializer.PhoenixViewTest do
     assert [a1, _a2] = json["data"]
     assert Map.has_key?(a1, "id")
     assert Map.has_key?(a1, "attributes")
-  end
-
-  # This should be deprecated in the future
-  test "render conn, index.json, data: data", c do
-    error_output =
-      capture_io(:stderr, fn ->
-        json = @view.render("index.json", conn: %{}, data: [c[:m1], c[:m2]])
-        assert [a1, _a2] = json["data"]
-        assert Map.has_key?(a1, "id")
-        assert Map.has_key?(a1, "attributes")
-      end)
-
-    assert error_output =~
-             "warning: Please use index.json-api instead. This will stop working in a future version."
   end
 
   test "render conn, index.json-api, model: model with custom pagination", c do
@@ -118,19 +102,6 @@ defmodule JaSerializer.PhoenixViewTest do
     assert json["data"] == nil
   end
 
-  # This should be deprecated in the future
-  test "render conn, show.json, data: model", c do
-    error_output =
-      capture_io(:stderr, fn ->
-        json = @view.render("show.json", conn: %{}, data: c[:m1])
-        assert Map.has_key?(json["data"], "id")
-        assert Map.has_key?(json["data"], "attributes")
-      end)
-
-    assert error_output =~
-             "warning: Please use show.json-api instead. This will stop working in a future version.\n"
-  end
-
   test "render raises when the resource is not passed as :data", c do
     for key <- [:model, :article, :articles] do
       assert_raise ArgumentError, ~r/passed to render as `:data`/, fn ->
@@ -148,18 +119,11 @@ defmodule JaSerializer.PhoenixViewTest do
     assert e1.detail == "Title is invalid"
   end
 
-  # This should be deprecated in the future
-  test "render conn, 'errors.json', data: changeset" do
-    error_output =
-      capture_io(:stderr, fn ->
-        errors =
-          Ecto.Changeset.add_error(%Ecto.Changeset{}, :title, "is invalid")
-
-        json = @view.render("errors.json", conn: %{}, data: errors)
-        assert Map.has_key?(json, "errors")
-      end)
-
-    assert error_output =~
-             "warning: Please use errors.json-api instead. This will stop working in a future version.\n"
+  test "does not define render for the json format", c do
+    for template <- ["index.json", "show.json", "errors.json"] do
+      assert_raise FunctionClauseError, fn ->
+        @view.render(template, conn: %{}, data: c[:m1])
+      end
+    end
   end
 end

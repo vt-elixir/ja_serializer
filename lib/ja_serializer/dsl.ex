@@ -220,12 +220,12 @@ defmodule JaSerializer.DSL do
 
       defmodule PostSerializer do
         use JaSerializer
-        import MyPhoenixApp.Router.Helpers
+        use MyAppWeb, :verified_routes
 
         location :post_url
 
-        def post_url(post, conn) do
-          post_path(conn, :show, post.id)
+        def post_url(post, _conn) do
+          url(~p"/posts/\#{post.id}")
         end
       end
 
