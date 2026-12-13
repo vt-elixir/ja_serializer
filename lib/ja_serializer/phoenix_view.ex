@@ -112,7 +112,7 @@ defmodule JaSerializer.PhoenixView do
   result of formatting.
   """
   def render(serializer, data) do
-    struct = find_struct(serializer, data)
+    struct = fetch_data!(data)
     JaSerializer.format(serializer, struct, data[:conn], data[:opts] || [])
   end
 
@@ -139,43 +139,15 @@ defmodule JaSerializer.PhoenixView do
     JaSerializer.ErrorSerializer
   end
 
-  defp find_struct(serializer, data) do
-    singular = singular_type(serializer.type())
-    plural = plural_type(serializer.type())
-    deprecated_struct = data[:model] || data[singular] || data[plural]
+  defp fetch_data!(assigns) do
+    case Access.fetch(assigns, :data) do
+      {:ok, data} ->
+        data
 
-    cond do
-      data[:data] ->
-        data[:data]
-
-      deprecated_struct ->
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: Passing data via `:model`, `:#{plural}` or `:#{singular}`
-          atoms to JaSerializer.PhoenixView has be deprecated. Please use
-          `:data` instead. This will stop working in a future version.\n"
-          ])
-        )
-
-        deprecated_struct
-
-      is_nil(data[:data]) ->
-        nil
+      :error ->
+        raise ArgumentError,
+              "expected the resource to be passed to render as `:data`, eg: " <>
+                "render(conn, \"show.json-api\", data: article)"
     end
-  end
-
-  defp singular_type(type) do
-    type
-    |> Inflex.singularize()
-    |> String.to_atom()
-  end
-
-  defp plural_type(type) do
-    type
-    |> Inflex.pluralize()
-    |> String.to_atom()
   end
 end
