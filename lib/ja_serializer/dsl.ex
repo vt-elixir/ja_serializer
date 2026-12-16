@@ -435,6 +435,11 @@ defmodule JaSerializer.DSL do
     normalized_opts = normalize_relation_opts(opts, __CALLER__)
 
     quote do
+      JaSerializer.DSL.validate_include!(
+        unquote(name),
+        unquote(opts[:include])
+      )
+
       @relations [
         {:has_many, unquote(name), unquote(normalized_opts)} | @relations
       ]
@@ -469,6 +474,11 @@ defmodule JaSerializer.DSL do
     normalized_opts = normalize_relation_opts(opts, __CALLER__)
 
     quote do
+      JaSerializer.DSL.validate_include!(
+        unquote(name),
+        unquote(opts[:include])
+      )
+
       @relations [
         {:has_one, unquote(name), unquote(normalized_opts)} | @relations
       ]
@@ -476,9 +486,19 @@ defmodule JaSerializer.DSL do
     end
   end
 
-  defp normalize_relation_opts(opts, caller) do
-    include = opts[:include]
+  # This can't be done in the macros, which get `include` before it's evaluated
+  @doc false
+  def validate_include!(_name, include) when include in [true, false, nil],
+    do: :ok
 
+  def validate_include!(name, include) do
+    raise ArgumentError,
+          "expected the `include` option of #{inspect(name)} to be a boolean, " <>
+            "got: #{inspect(include)}. Use the `serializer` option to set the " <>
+            "serializer, eg: `serializer: MySerializer, include: true`"
+  end
+
+  defp normalize_relation_opts(opts, caller) do
     if opts[:field] && !opts[:type] do
       IO.write(
         :stderr,
@@ -491,38 +511,15 @@ defmodule JaSerializer.DSL do
       )
     end
 
-    opts =
-      if opts[:link] do
-        updated =
-          opts
-          |> Keyword.get(:links, [])
-          |> Keyword.put_new(:related, opts[:link])
-
-        Keyword.put(opts, :links, updated)
-      else
+    if opts[:link] do
+      updated =
         opts
-      end
+        |> Keyword.get(:links, [])
+        |> Keyword.put_new(:related, opts[:link])
 
-    case is_boolean(include) or is_nil(include) do
-      true ->
-        opts
-
-      false ->
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: Specifying a non-boolean as the `include` option is " <>
-              "deprecated. If you are specifying the serializer for this " <>
-              "relation, use the `serializer` option instead. To always " <>
-              "side-load the relationship, use `include: true` in addition to " <>
-              "the `serializer` option\n" <>
-              Exception.format_stacktrace(Macro.Env.stacktrace(caller))
-          ])
-        )
-
-        [serializer: include, include: true] ++ opts
+      Keyword.put(opts, :links, updated)
+    else
+      opts
     end
   end
 end

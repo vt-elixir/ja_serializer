@@ -16,3 +16,13 @@ JaSerializer.format(ArticleSerializer, article, conn, opts)
 
 As before, `conn` and `opts` are optional. If you render with
 `JaSerializer.PhoenixView`, there is nothing to change.
+
+### Use `serializer` to set a relationship's serializer
+
+```elixir
+# Before
+has_many :comments, include: CommentSerializer
+
+# After
+has_many :comments, serializer: CommentSerializer, include: true
+```
