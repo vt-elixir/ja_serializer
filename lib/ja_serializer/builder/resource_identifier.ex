@@ -1,6 +1,8 @@
 defmodule JaSerializer.Builder.ResourceIdentifier do
   @moduledoc false
 
+  alias JaSerializer.Builder.Utils
+
   defstruct [:id, :type, :meta]
 
   def build(context, definition) do
@@ -48,23 +50,6 @@ defmodule JaSerializer.Builder.ResourceIdentifier do
   defp find_type(_data, _context, %{type: type, serializer: nil}), do: type
 
   defp find_type(data, context, %{serializer: serializer}) do
-    case serializer.type(data, context.conn) do
-      type_fun when is_function(type_fun) ->
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: returning an anonymous function from type/0 is " <>
-              "deprecated. Please use the `type/2` callback instead.\n" <>
-              Exception.format_stacktrace()
-          ])
-        )
-
-        type_fun.(data, context.conn)
-
-      type ->
-        type
-    end
+    Utils.fetch_type!(serializer, data, context.conn)
   end
 end

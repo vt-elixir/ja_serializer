@@ -24,6 +24,9 @@
     serializer, which was deprecated in v0.5.0, and now raises when compiling.
     Use `serializer: MySerializer, include: true` instead. This also allows
     `include` to be set with an expression, eg: a module attribute.
+  * Returning a function from `type/0`, which was deprecated in v0.10.0, now
+    raises when serializing. Use `type/2` instead. Note that the `fields` option
+    was ignored for types returned by a function, but is applied with `type/2`.
 
 ## v0.18.2
 

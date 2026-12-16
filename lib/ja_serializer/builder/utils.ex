@@ -3,6 +3,20 @@ defmodule JaSerializer.Builder.Utils do
   Utilities to work with building serialized data
   """
 
+  @doc false
+  def fetch_type!(serializer, data, conn) do
+    case serializer.type(data, conn) do
+      type when is_function(type) ->
+        raise ArgumentError,
+              "expected the type of #{inspect(serializer)} to be a string, " <>
+                "got a function. Use type/2 for dynamic types, eg: " <>
+                "`def type(data, _conn), do: data.type`"
+
+      type ->
+        type
+    end
+  end
+
   def safe_atom_list(field_str) do
     field_str
     |> String.split(",")

@@ -26,3 +26,13 @@ has_many :comments, include: CommentSerializer
 # After
 has_many :comments, serializer: CommentSerializer, include: true
 ```
+
+### Use `type/2` for dynamic types
+
+```elixir
+# Before
+def type, do: fn model, _conn -> model.type end
+
+# After
+def type(model, _conn), do: model.type
+```
