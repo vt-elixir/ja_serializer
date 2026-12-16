@@ -39,6 +39,16 @@ defmodule JaSerializer.SerializerTest do
     def length(_article, _conn), do: 1
   end
 
+  defmodule FormatAttributeSerializer do
+    use JaSerializer
+    attributes([:format])
+  end
+
+  defmodule FormatRelationshipSerializer do
+    use JaSerializer
+    has_one(:format, type: "formats")
+  end
+
   @serializer ArticleSerializer
   @view ArticleView
   @custom CustomArticle
@@ -72,6 +82,27 @@ defmodule JaSerializer.SerializerTest do
     article = %TestModel.Article{title: "test", body: "test", comments: [:foo]}
     assert @serializer.comments(article, %{}) == [:foo]
     assert @view.comments(article, %{}) == [:bar]
+  end
+
+  # The refute has to come first, as format/4 loops forever if format/3 exists
+  test "format can be used as an attribute name" do
+    refute function_exported?(FormatAttributeSerializer, :format, 3)
+
+    json =
+      JaSerializer.format(FormatAttributeSerializer, %{id: 1, format: "pdf"})
+
+    assert json["data"]["attributes"] == %{"format" => "pdf"}
+  end
+
+  test "format can be used as a relationship name" do
+    refute function_exported?(FormatRelationshipSerializer, :format, 3)
+
+    json =
+      JaSerializer.format(FormatRelationshipSerializer, %{id: 1, format: 2})
+
+    assert json["data"]["relationships"]["format"] == %{
+             "data" => %{"id" => "2", "type" => "formats"}
+           }
   end
 
   test "it should pluralize the type when declared in config" do

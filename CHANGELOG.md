@@ -16,6 +16,10 @@
   * Removed the `inflex` dependency, which is unmaintained and does not compile
     on Elixir 1.18 with OTP 28. Keys and types are formatted as before. If your
     app calls `Inflex` directly, add it to your own dependencies. - #350
+  * Serializers no longer define `format/1`, `format/2` and `format/3`, which
+    were deprecated in v0.10.0. Use `JaSerializer.format/4` instead. See the
+    [upgrade guide](UPGRADING.md). This also allows `format` to be used as an
+    attribute or relationship name. - #263
 
 ## v0.18.2
 

@@ -28,6 +28,11 @@ defp deps do
 end
 ```
 
+## Upgrading
+
+See the [upgrade guide](UPGRADING.md) if you are upgrading from a version
+before 1.0.
+
 ## Serializer Behaviour and DSL
 
 ```elixir

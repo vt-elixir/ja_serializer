@@ -53,8 +53,8 @@ defmodule JaSerializer.DSL do
         author: %Person{name: "Alan"}
       }
 
-      post
-      |> PostSerializer.format
+      PostSerializer
+      |> JaSerializer.format(post)
       |> Jason.encode!
 
   When `use`ing JaSerializer.DSL the default implementations of the `links/2`,
@@ -264,7 +264,7 @@ defmodule JaSerializer.DSL do
       field_param = %{"post" => "title,html", "comment" => "html"}
 
       # Direct Serialization
-      PostSerializer.format(post, conn, fields: field_param)
+      JaSerializer.format(PostSerializer, post, conn, fields: field_param)
 
       # via PhoenixView integrations from controller
       render(conn, :show, data: post, opts: [fields: field_param])
@@ -421,7 +421,7 @@ defmodule JaSerializer.DSL do
       include_param = "author,comments"
 
       # Direct Serialization
-      PostSerializer.format(post, conn, include: include_param)
+      JaSerializer.format(PostSerializer, post, conn, include: include_param)
 
       # via PhoenixView integrations from controller
       render(conn, :show, data: post, opts: [include: include_param])
