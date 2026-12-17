@@ -365,7 +365,7 @@ defmodule JaSerializer.Builder.IncludedTest do
     p1 = %TestModel.Person{id: "p1", first_name: "p1", last_name: "p1"}
     a1 = %TestModel.Article{id: "a1", title: "a1", body: "a1", author: p1}
 
-    fields = %{"articles" => "title", "people" => "first_name"}
+    fields = %{"articles" => "title", "people" => "first-name"}
     opts = [fields: fields]
     context = %{data: a1, conn: %{}, serializer: ArticleSerializer, opts: opts}
     primary_resource = JaSerializer.Builder.ResourceObject.build(context)

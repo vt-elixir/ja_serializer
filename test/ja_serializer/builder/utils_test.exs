@@ -2,12 +2,6 @@ defmodule JaSerializer.Builder.UtilsTest do
   use ExUnit.Case
   alias JaSerializer.Builder.Utils
 
-  describe "safe_atom_list/1" do
-    test "split string and convert to existing atoms" do
-      assert Utils.safe_atom_list("atom1,atom2") == [:atom1, :atom2]
-    end
-  end
-
   describe "normalize_includes/1" do
     test "no includes" do
       assert Utils.normalize_includes(nil) == []

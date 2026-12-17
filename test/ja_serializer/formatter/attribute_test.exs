@@ -89,7 +89,7 @@ defmodule JaSerializer.Formatter.AttributeTest do
       data: %{key_1: 1, key_2: 2, key_3: 3},
       serializer: SimpleSerializer,
       conn: nil,
-      opts: [fields: %{"simple" => "key_2,key_3"}]
+      opts: [fields: %{"simple" => "key-2,key-3"}]
     }
 
     result = @attr.build(context)

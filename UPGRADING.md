@@ -67,6 +67,35 @@ def type, do: fn model, _conn -> model.type end
 def type(model, _conn), do: model.type
 ```
 
+### Use the names from the response in the `fields` option
+
+Strings in `fields` are matched to the names in the response, which follow your
+key format. With the default format:
+
+```elixir
+# Before
+JaSerializer.format(serializer, data, conn, fields: %{"article" => "body_text"})
+
+# After
+JaSerializer.format(serializer, data, conn, fields: %{"article" => "body-text"})
+```
+
+Names that don't match are ignored, so an old name leaves the field out of the
+response without raising. If you convert the values of the `fields` param to
+underscores before rendering, remove that and pass them on as they are.
+
+Lists of atoms, eg: `[:body_text]`, don't need to change. Nothing changes with
+the `:underscored` key format either.
+
+### Replace `safe_atom_list`
+
+`JaSerializer.Builder.Utils.safe_atom_list/1` has been removed. If you call it,
+use this instead, keeping in mind that it raises for unknown names:
+
+```elixir
+string |> String.split(",") |> Enum.map(&String.to_existing_atom/1)
+```
+
 ### Add `inflex` if your app uses it
 
 JaSerializer no longer depends on Inflex. If your app calls `Inflex` directly,

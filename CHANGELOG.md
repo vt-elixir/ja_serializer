@@ -27,6 +27,19 @@
   * Returning a function from `type/0`, which was deprecated in v0.10.0, now
     raises when serializing. Use `type/2` instead. Note that the `fields` option
     was ignored for types returned by a function, but is applied with `type/2`.
+  * Strings in the `fields` option must name fields as they are in the response,
+    eg: `body-text` rather than `body_text` with the default key format. Names
+    that don't match are ignored. Lists of atoms still use the names from the
+    serializer. See the [upgrade guide](UPGRADING.md).
+  * Removed `JaSerializer.Builder.Utils.safe_atom_list/1`.
+
+### Bug fixes
+  * Sparse fieldsets support multi-word attributes and relationships, and no
+    longer raise for unknown field names - #193/#337
+  * Sparse fieldsets no longer raise for nested values, eg:
+    `fields[articles][title]=1`, or when `attributes/2` or `relationships/2`
+    return a keyword list. They also support lists of strings and attributes
+    with string keys.
 
 ## v0.18.2
 

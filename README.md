@@ -121,7 +121,13 @@ The `fields` option satisfies the [sparse fieldset](http://jsonapi.org/format/#f
 be a map of resource types whose value is a comma separated list of fields
 to include.
 
-Example: `fields: %{"articles" => "title,body", "comments" => "body"}`
+Example: `fields: %{"articles" => "title,published-on", "comments" => "body"}`
+
+Fields are named as they are in the response, following your
+[key format](#key-format-for-attribute-relationship-and-query-param), and names
+that don't match a field are ignored. An empty string returns no fields. When
+setting the fields yourself, you can also use a list of the atoms from your
+serializer, eg: `fields: %{"articles" => [:title, :published_on]}`.
 
 If you're using Plug, you should be able to call `fetch_query_params(conn)`
 and pass the result of `conn.query_params["fields"]` as this option.

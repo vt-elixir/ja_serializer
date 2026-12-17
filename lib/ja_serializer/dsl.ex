@@ -269,6 +269,9 @@ defmodule JaSerializer.DSL do
       # via PhoenixView integrations from controller
       render(conn, :show, data: post, opts: [fields: field_param])
 
+  Fields are named as they are in the response, so with the default key format
+  an attribute defined as `:word_count` is requested with `"word-count"`.
+
   ## Further customization
 
   Further customization of the attributes returned can be handled by overriding
