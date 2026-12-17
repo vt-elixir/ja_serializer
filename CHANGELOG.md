@@ -16,6 +16,17 @@
   * Removed the `inflex` dependency, which is unmaintained and does not compile
     on Elixir 1.18 with OTP 28. Keys and types are formatted as before. If your
     app calls `Inflex` directly, add it to your own dependencies. - #350
+  * Serializers no longer define `format/1`, `format/2` and `format/3`, which
+    were deprecated in v0.10.0. Use `JaSerializer.format/4` instead. See the
+    [upgrade guide](UPGRADING.md). This also allows `format` to be used as an
+    attribute or relationship name. - #263
+  * The `include` option of `has_one` and `has_many` no longer accepts a
+    serializer, which was deprecated in v0.5.0, and now raises when compiling.
+    Use `serializer: MySerializer, include: true` instead. This also allows
+    `include` to be set with an expression, eg: a module attribute.
+  * Returning a function from `type/0`, which was deprecated in v0.10.0, now
+    raises when serializing. Use `type/2` instead. Note that the `fields` option
+    was ignored for types returned by a function, but is applied with `type/2`.
 
 ## v0.18.2
 

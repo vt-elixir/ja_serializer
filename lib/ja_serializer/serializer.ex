@@ -24,18 +24,18 @@ defmodule JaSerializer.Serializer do
   overriding the Behaviour functions can be a great way to customize
   conditional logic.
 
-  While not typically used directly, the interface for returning formatted data
-  is also defined. The results still need to be encoded into JSON as appropriate.
+  To get formatted data, pass the serializer to `JaSerializer.format/4`. The
+  results still need to be encoded into JSON as appropriate.
 
       defmodule FooSerializer do
         use JaSerializer
       end
 
       # Format one foo
-      FooSerializer.format(one_foo, conn, meta)
+      JaSerializer.format(FooSerializer, one_foo, conn, meta: meta)
 
       # Format many foos
-      FooSerializer.format(many_foos, conn, meta)
+      JaSerializer.format(FooSerializer, many_foos, conn, meta: meta)
 
   """
 
@@ -130,7 +130,7 @@ defmodule JaSerializer.Serializer do
   Adds meta data to the individual resource being serialized.
 
   NOTE: To add meta data to the top level object pass the `meta:` option into
-  YourSerializer.format/3.
+  `JaSerializer.format/4`.
 
   A nil return value results in no meta key being added to the serializer.
   A map return value will be formatted with JaSerializer.Formatter.format/1.
@@ -210,9 +210,6 @@ defmodule JaSerializer.Serializer do
       unquote(define_default_attributes())
       unquote(define_default_relationships())
       unquote(define_default_preload())
-
-      # API to call into serialization
-      unquote(define_api())
     end
   end
 
@@ -277,33 +274,6 @@ defmodule JaSerializer.Serializer do
     quote do
       def preload(data, _conn, _include_opts), do: data
       defoverridable preload: 3
-    end
-  end
-
-  defp define_api do
-    quote do
-      def format(data) do
-        format(data, %{})
-      end
-
-      def format(data, conn) do
-        format(data, conn, [])
-      end
-
-      def format(data, conn, opts) do
-        IO.write(
-          :stderr,
-          IO.ANSI.format([
-            :red,
-            :bright,
-            "warning: #{__MODULE__}.format/3 is deprecated.\n" <>
-              "Please use JaSerializer.format/4 instead, eg:\n" <>
-              "JaSerializer.format(#{__MODULE__}, data, conn, opts)\n"
-          ])
-        )
-
-        JaSerializer.format(__MODULE__, data, conn, opts)
-      end
     end
   end
 end

@@ -4,6 +4,7 @@ defmodule JaSerializer.Builder.ResourceObject do
   alias JaSerializer.Builder.Attribute
   alias JaSerializer.Builder.Relationship
   alias JaSerializer.Builder.Link
+  alias JaSerializer.Builder.Utils
 
   defstruct [:id, :type, :attributes, :relationships, :links, :meta, :data]
 
@@ -18,7 +19,7 @@ defmodule JaSerializer.Builder.ResourceObject do
   def build(%{serializer: serializer} = context) do
     %__MODULE__{
       id: serializer.id(context.data, context.conn),
-      type: __type(serializer.type(context.data, context.conn), context),
+      type: Utils.fetch_type!(serializer, context.data, context.conn),
       data: context.data,
       attributes: Attribute.build(context),
       relationships: Relationship.build(context),
@@ -26,9 +27,4 @@ defmodule JaSerializer.Builder.ResourceObject do
       meta: serializer.meta(context.data, context.conn)
     }
   end
-
-  defp __type(type, context) when is_function(type),
-    do: type.(context.data, context.conn)
-
-  defp __type(type, _), do: type
 end

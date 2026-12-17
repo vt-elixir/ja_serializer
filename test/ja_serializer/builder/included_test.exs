@@ -1,6 +1,5 @@
 defmodule JaSerializer.Builder.IncludedTest do
   use ExUnit.Case
-  import ExUnit.CaptureIO
 
   defmodule ArticleSerializer do
     use JaSerializer
@@ -160,48 +159,48 @@ defmodule JaSerializer.Builder.IncludedTest do
     assert [_, _, _] = json["included"]
   end
 
-  test "specifying a serializer as the `include` option logs warning but still works" do
+  test "specifying a serializer as the `include` option raises" do
+    for macro <- [:has_one, :has_many] do
+      code = """
+      defmodule SerializerAsIncludeSerializer do
+        use JaSerializer
+        #{macro}(:comments, include: CommentSerializer)
+      end
+      """
+
+      assert_raise ArgumentError,
+                   ~r/`include` .* :comments .* got: CommentSerializer/,
+                   fn -> Code.compile_string(code) end
+    end
+  end
+
+  test "the `include` option can be set with a module attribute" do
+    defmodule IncludeFromAttributeSerializer do
+      use JaSerializer
+
+      @included true
+      @not_included false
+
+      has_many(
+        :comments,
+        serializer: JaSerializer.Builder.IncludedTest.CommentSerializer,
+        include: @included
+      )
+
+      has_one(
+        :author,
+        serializer: JaSerializer.Builder.IncludedTest.PersonSerializer,
+        include: @not_included
+      )
+    end
+
+    p1 = %TestModel.Person{id: "p1", first_name: "p1"}
     c1 = %TestModel.Comment{id: "c1", body: "c1"}
-    a1 = %TestModel.Article{id: "a1", title: "a1", comments: [c1]}
+    a1 = %TestModel.Article{id: "a1", author: p1, comments: [c1]}
 
-    error_output =
-      capture_io(:stderr, fn ->
-        defmodule DeprecatedArticleSerializer do
-          use JaSerializer
+    json = JaSerializer.format(IncludeFromAttributeSerializer, a1)
 
-          def type, do: "articles"
-          attributes([:title])
-
-          has_many(
-            :comments,
-            include: JaSerializer.Builder.IncludedTest.CommentSerializer
-          )
-        end
-
-        context = %{
-          data: a1,
-          conn: %{},
-          serializer: DeprecatedArticleSerializer,
-          opts: []
-        }
-
-        primary_resource = JaSerializer.Builder.ResourceObject.build(context)
-
-        includes =
-          JaSerializer.Builder.Included.build(context, primary_resource)
-
-        ids = Enum.map(includes, & &1.id)
-        assert [_] = includes
-        assert "c1" in ids
-
-        # Formatted
-        json = JaSerializer.format(DeprecatedArticleSerializer, a1)
-        assert %{} = json["data"]
-        assert [_] = json["included"]
-      end)
-
-    assert error_output =~
-             ~r/Specifying a non-boolean as the `include` option is deprecated/
+    assert [%{"id" => "c1"}] = json["included"]
   end
 
   # Optional includes
