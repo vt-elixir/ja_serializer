@@ -22,6 +22,10 @@ defmodule JaSerializer.Deserializer do
         }
       }
 
+  Only keys are transformed, so in `fields[admin-user]=first-name` the type
+  becomes `admin_user` and the field stays `first-name`. Both can be passed
+  straight to the `fields` option of `JaSerializer.format/4`.
+
   ## Usage
 
   Just include in your plug stack _after_ a json parser:

@@ -32,6 +32,10 @@
     that don't match are ignored. Lists of atoms still use the names from the
     serializer. See the [upgrade guide](UPGRADING.md).
   * Removed `JaSerializer.Builder.Utils.safe_atom_list/1`.
+  * The `fields` option is now applied to multi-word types in params from
+    `JaSerializer.Deserializer` and to types that are atoms. It used to be
+    ignored for these, so responses that had every field will only have the
+    requested ones.
 
 ### Bug fixes
   * Sparse fieldsets support multi-word attributes and relationships, and no
@@ -40,6 +44,8 @@
     `fields[articles][title]=1`, or when `attributes/2` or `relationships/2`
     return a keyword list. They also support lists of strings and attributes
     with string keys.
+  * Sparse fieldsets find the type in params from `JaSerializer.Deserializer`,
+    eg: `admin_user` for `admin-user`, and when it is an atom - #272
 
 ## v0.18.2
 

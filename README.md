@@ -130,7 +130,10 @@ setting the fields yourself, you can also use a list of the atoms from your
 serializer, eg: `fields: %{"articles" => [:title, :published_on]}`.
 
 If you're using Plug, you should be able to call `fetch_query_params(conn)`
-and pass the result of `conn.query_params["fields"]` as this option.
+and pass the result of `conn.query_params["fields"]` as this option. You can
+also pass `params["fields"]` when using `JaSerializer.Deserializer`, which
+underscores the types (eg: `"admin_user"` for `admin-user`). Types are matched
+either way, with an exact match taking precedence.
 
 ## Phoenix Usage
 

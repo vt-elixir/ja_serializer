@@ -87,6 +87,30 @@ underscores before rendering, remove that and pass them on as they are.
 Lists of atoms, eg: `[:body_text]`, don't need to change. Nothing changes with
 the `:underscored` key format either.
 
+### Check requests with `fields` for multi-word types
+
+`fields` used to be ignored for multi-word types when it came from params that
+went through `JaSerializer.Deserializer`, as `admin-user` becomes `admin_user`.
+It was also ignored for string keys when the type is an atom. These responses
+had every field and now only have the requested ones, so check that clients ask
+for all the fields they use.
+
+If you convert `fields` before rendering to work around this, remove that.
+Underscored names no longer match, so keeping it drops multi-word fields from
+the response:
+
+```elixir
+# Before
+fields = Map.new(params["fields"], fn {type, names} ->
+  {String.replace(type, "_", "-"), String.replace(names, "-", "_")}
+end)
+
+render(conn, "index.json-api", data: users, opts: [fields: fields])
+
+# After
+render(conn, "index.json-api", data: users, opts: [fields: params["fields"]])
+```
+
 ### Replace `safe_atom_list`
 
 `JaSerializer.Builder.Utils.safe_atom_list/1` has been removed. If you call it,

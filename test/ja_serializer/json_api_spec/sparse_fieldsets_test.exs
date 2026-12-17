@@ -41,6 +41,29 @@ defmodule JaSerializer.JsonApiSpec.SparseFieldsetsTest do
     end
   end
 
+  defmodule AdminUserSerializer do
+    use JaSerializer
+    attributes [:first_name, :last_name]
+    has_one :home_town, link: "/town"
+  end
+
+  defmodule AtomTypeSerializer do
+    use JaSerializer
+    def type, do: :"admin-user"
+    attributes [:first_name, :last_name]
+  end
+
+  defmodule DynamicTypeSerializer do
+    use JaSerializer
+    def type(data, _conn), do: data.type
+    attributes [:first_name, :last_name]
+  end
+
+  defmodule TeamSerializer do
+    use JaSerializer
+    has_many :members, serializer: DynamicTypeSerializer, include: true
+  end
+
   defmodule PrefixedUppercaseKeys do
     def serialize(key), do: "x" <> String.upcase(key)
     def deserialize("x" <> key), do: String.downcase(key)
@@ -62,6 +85,9 @@ defmodule JaSerializer.JsonApiSpec.SparseFieldsetsTest do
     "word-count"
   ]
 
+  @user %{id: 1, first_name: "Ann", last_name: "Lee"}
+  @every_user_field ["first-name", "home-town", "last-name"]
+
   setup :reset_global_key_format_on_exit
 
   defp reset_global_key_format_on_exit(_context) do
@@ -76,6 +102,16 @@ defmodule JaSerializer.JsonApiSpec.SparseFieldsetsTest do
     attributes = Map.keys(resource["attributes"] || %{})
     relationships = Map.keys(resource["relationships"] || %{})
     Enum.sort(attributes ++ relationships)
+  end
+
+  defp deserialized_fields_param(query) do
+    conn =
+      :get
+      |> Plug.Test.conn("/?" <> query)
+      |> Plug.Parsers.call(Plug.Parsers.init(parsers: []))
+      |> JaSerializer.Deserializer.call([])
+
+    conn.params["fields"]
   end
 
   defp returned_fields(requested, serializer \\ ArticleSerializer) do
@@ -218,6 +254,100 @@ defmodule JaSerializer.JsonApiSpec.SparseFieldsetsTest do
         Application.put_env(:ja_serializer, :key_format, @key_format)
 
         assert returned_fields(Enum.join(@names, ",")) == Enum.sort(@names)
+      end
+    end
+  end
+
+  describe "type names" do
+    test "match params from the Deserializer" do
+      fields = deserialized_fields_param("fields[admin-user]=first-name")
+
+      assert fields == %{"admin_user" => "first-name"}
+      json = serialize(fields, AdminUserSerializer, @user)
+      assert field_names(json["data"]) == ["first-name"]
+    end
+
+    test "match params from the Deserializer with an empty value" do
+      fields = deserialized_fields_param("fields[admin-user]=")
+
+      json = serialize(fields, AdminUserSerializer, @user)
+      assert field_names(json["data"]) == []
+    end
+
+    for {key_format, type} <- [
+          {:dasherized, "admin-user"},
+          {:underscored, "admin_user"},
+          {:camel_cased, "adminUser"},
+          {{:custom, PrefixedUppercaseKeys, :serialize, :deserialize},
+           "xADMIN_USER"}
+        ] do
+      @key_format key_format
+      @type_name type
+
+      test "match with the #{inspect(key_format)} key format" do
+        Application.put_env(:ja_serializer, :key_format, @key_format)
+        data = Map.put(@user, :type, @type_name)
+        raw_param = %{@type_name => ""}
+        deserialized_param = deserialized_fields_param("fields[#{@type_name}]=")
+
+        for fields <- [raw_param, deserialized_param] do
+          json = serialize(fields, DynamicTypeSerializer, data)
+          assert field_names(json["data"]) == []
+        end
+      end
+    end
+
+    test "match dynamic types of included resources from the Deserializer" do
+      members = [
+        Map.put(@user, :type, "admin-user"),
+        Map.merge(@user, %{id: 2, type: "guest-user"})
+      ]
+
+      fields = deserialized_fields_param("fields[admin-user]=last-name")
+
+      json = serialize(fields, TeamSerializer, %{id: 1, members: members})
+
+      included = Map.new(json["included"], &{&1["type"], field_names(&1)})
+
+      assert included == %{
+               "admin-user" => ["last-name"],
+               "guest-user" => ["first-name", "last-name"]
+             }
+    end
+
+    test "prefer an exact match" do
+      fields = %{"admin-user" => "first-name", "admin_user" => "last-name"}
+
+      json = serialize(fields, AdminUserSerializer, @user)
+      assert field_names(json["data"]) == ["first-name"]
+    end
+
+    test "prefer an exact match when its value is empty" do
+      fields = %{"admin-user" => "", "admin_user" => "last-name"}
+
+      json = serialize(fields, AdminUserSerializer, @user)
+      assert field_names(json["data"]) == []
+    end
+
+    test "return no fields when the value is false" do
+      json = serialize(%{"admin-user" => false}, AdminUserSerializer, @user)
+      assert field_names(json["data"]) == []
+    end
+
+    test "are case sensitive" do
+      json = serialize(%{"Admin-User" => ""}, AdminUserSerializer, @user)
+
+      assert field_names(json["data"]) == @every_user_field
+    end
+
+    test "match types that are atoms" do
+      raw_param = %{"admin-user" => ""}
+      deserialized_param = %{"admin_user" => ""}
+      atom_key = %{"admin-user": ""}
+
+      for fields <- [raw_param, deserialized_param, atom_key] do
+        json = serialize(fields, AtomTypeSerializer, @user)
+        assert field_names(json["data"]) == []
       end
     end
   end
