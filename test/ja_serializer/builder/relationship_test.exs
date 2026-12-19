@@ -47,6 +47,22 @@ defmodule JaSerializer.Builder.RelationshipTest do
     has_one(:import, serializer: ImportSerializer)
   end
 
+  defmodule LocationSerializer do
+    use JaSerializer
+  end
+
+  # `location` is also the name of a DSL macro
+  defmodule HasLocation do
+    use JaSerializer
+
+    has_one(:location,
+      serializer: LocationSerializer,
+      link: :location_link
+    )
+
+    def location_link(struct, _conn), do: "/locations/#{struct.location.id}"
+  end
+
   defmodule CommentSerializer do
     use JaSerializer
     def id(comment, _conn), do: comment.comment_id
@@ -409,5 +425,14 @@ defmodule JaSerializer.Builder.RelationshipTest do
     json = JaSerializer.format(HasImport, %{import: %{id: 27}})
     the_import = get_in(json, ["data", "relationships", "import"])
     assert the_import == %{"data" => %{"id" => "27", "type" => "imports"}}
+  end
+
+  test "serializer with a DSL macro name (location) as a relation name" do
+    json = JaSerializer.format(HasLocation, %{id: 1, location: %{id: 2}})
+
+    assert get_in(json, ["data", "relationships", "location"]) == %{
+             "data" => %{"id" => "2", "type" => "location"},
+             "links" => %{"related" => "/locations/2"}
+           }
   end
 end
