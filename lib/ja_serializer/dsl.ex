@@ -213,10 +213,34 @@ defmodule JaSerializer.DSL do
         def post_id(comment, _conn), do: comment.post_id
       end
 
-  ## Atom Example
+  ## Paths and full URLs
 
-  When an atom is passed in, it is called as a function on the serializer with
-  the struct and conn passed in. The function should return a full path/url.
+  A string is used as your link exactly as you write it, apart from filling in
+  segments such as `:id`. `location "/posts/:id"` produces `/posts/1`, with no
+  `https://` or domain name added.
+
+  If clients need a full URL, you have two options.
+
+  **If the address is always the same**, include it in the string:
+
+      location "https://api.example.com/posts/:id"
+
+  **If the address should match the incoming request** (for example, when your
+  app is served from several domains), give `location` the name of a function.
+  It receives the record being serialized and the request's `Plug.Conn`:
+
+      location :post_url
+
+      def post_url(post, conn) do
+        "\#{conn.scheme}://\#{conn.host}:\#{conn.port}/posts/\#{post.id}"
+      end
+
+  If you call `JaSerializer.format` yourself, pass `conn` as the third argument.
+  Behind a load balancer or proxy, these values may differ from the public
+  address.
+
+  In a Phoenix app, you can use its route helpers to build a full URL from your
+  app's configured web address:
 
       defmodule PostSerializer do
         use JaSerializer
