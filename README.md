@@ -83,7 +83,8 @@ OR provide a `field` option
 
 #### Relationship options
 
-* serializer - The serializer to use when serializing this resource
+* serializer - The serializer to use when serializing this resource. It also determines the type, via its `type/2`
+* type - The type string to use when there is no serializer (resource identifiers only). Ignored if `serializer` is set
 * include - boolean - true to always side-load this relationship
 * field - custom field to use for relationship retrieval
 * links - custom links to use in the `relationships` hash

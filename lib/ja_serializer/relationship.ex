@@ -35,6 +35,7 @@ defmodule JaSerializer.Relationship do
     The fields are:
 
       * `serializer`  - A Serializer (often a PhoenixView) implementing the JaSerializer.Serializer behaviour.
+      * `type`        - The type string for resource identifiers. Only used without a `serializer`, otherwise the serializer's `type/2` is used.
       * `include`     - Should this relationship be included (sideloaded) by default. Overridden by `include` opt to JaSerializer.format/4
       * `data`        - A list of structs representing the data.
       * `identifiers` - Should "resource identifiers be included, options are `:when_included` and `:always`. Defaults to `:when_included`
@@ -86,6 +87,7 @@ defmodule JaSerializer.Relationship do
     The fields are:
 
       * `serializer`  - A Serializer (often a PhoenixView) implementing the JaSerializer.Serializer behaviour.
+      * `type`        - The type string for resource identifiers. Only used without a `serializer`, otherwise the serializer's `type/2` is used.
       * `include`     - Should this relationship be included (sideloaded) by default. Overridden by `include` opt to JaSerializer.format/4
       * `data`        - A struct representing the data for serialization.
       * `identifiers` - Should "resource identifiers be included, options are `:when_included` and `:always`. Defaults to `:always`
