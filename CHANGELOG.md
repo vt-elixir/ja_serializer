@@ -28,6 +28,10 @@
     raises when serializing. Use `type/2` instead. Note that the `fields` option
     was ignored for types returned by a function, but is applied with `type/2`.
 
+### Bug fixes
+  * `has_one` and `has_many` no longer warn about using `field` without `type`
+    when a `serializer` is given.
+
 ## v0.18.2
 
 ### Bug fixes

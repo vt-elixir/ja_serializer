@@ -385,6 +385,22 @@ defmodule JaSerializer.DSL do
   expected that the relationship is preloaded. For this reason you may want to
   consider using links for has_many relationships where possible.
 
+  ## Setting the type
+
+  Give each relationship either a `serializer` or a `type`, not both. With
+  neither, no resource identifiers are serialized.
+
+    * `serializer` - The type comes from the serializer's `type/2`, and the
+      `type` option is ignored. To change the type, define it there:
+
+          def type(_comment, _conn), do: "remark"
+
+    * `type` - For resource identifiers only. The string is used exactly as
+      written. To include the related resource, use `serializer` instead.
+
+  A `type/2` that reads from the record needs the relationship to be loaded:
+  for an unloaded `has_one` it only receives `%{id: id}`.
+
   ## Including related data
 
   Returns a "Resource Identifier" (see above) as well as the fully serialized
@@ -499,13 +515,14 @@ defmodule JaSerializer.DSL do
   end
 
   defp normalize_relation_opts(opts, caller) do
-    if opts[:field] && !opts[:type] do
+    if opts[:field] && !opts[:type] && !opts[:serializer] do
       IO.write(
         :stderr,
         IO.ANSI.format([
           :red,
           :bright,
-          "warning: The `field` option must be used with a `type` option\n" <>
+          "warning: The `field` option must be used with a `type` or " <>
+            "`serializer` option\n" <>
             Exception.format_stacktrace(Macro.Env.stacktrace(caller))
         ])
       )
