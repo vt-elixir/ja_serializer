@@ -119,15 +119,28 @@ defmodule JaSerializer.RelationshipTypeTest do
            }
   end
 
-  test "using field without type warns, even with a serializer" do
+  test "using field with a serializer and no type does not warn" do
     warning =
       capture_io(:stderr, fn ->
-        defmodule FieldSerializer do
+        defmodule FieldWithSerializer do
           use JaSerializer
           has_one(:author, serializer: CommentSerializer, field: :writer)
+          has_many(:comments, serializer: CommentSerializer, field: :remarks)
         end
       end)
 
-    assert warning =~ "The `field` option must be used with a `type` option"
+    assert warning == ""
+  end
+
+  test "using field without a serializer or type warns" do
+    warning =
+      capture_io(:stderr, fn ->
+        defmodule FieldAlone do
+          use JaSerializer
+          has_one(:author, field: :writer)
+        end
+      end)
+
+    assert warning =~ "must be used with a `type` or `serializer` option"
   end
 end

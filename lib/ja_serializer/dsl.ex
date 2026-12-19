@@ -401,9 +401,6 @@ defmodule JaSerializer.DSL do
   A `type/2` that reads from the record needs the relationship to be loaded:
   for an unloaded `has_one` it only receives `%{id: id}`.
 
-  Using `field` without `type` prints a compile warning, even with a
-  `serializer`.
-
   ## Including related data
 
   Returns a "Resource Identifier" (see above) as well as the fully serialized
@@ -518,13 +515,14 @@ defmodule JaSerializer.DSL do
   end
 
   defp normalize_relation_opts(opts, caller) do
-    if opts[:field] && !opts[:type] do
+    if opts[:field] && !opts[:type] && !opts[:serializer] do
       IO.write(
         :stderr,
         IO.ANSI.format([
           :red,
           :bright,
-          "warning: The `field` option must be used with a `type` option\n" <>
+          "warning: The `field` option must be used with a `type` or " <>
+            "`serializer` option\n" <>
             Exception.format_stacktrace(Macro.Env.stacktrace(caller))
         ])
       )
