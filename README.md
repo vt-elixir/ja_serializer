@@ -428,14 +428,14 @@ base for all links.
 
 ```elixir
 config :ja_serializer,
-  page_base_url: "http://example.com:4000/v1/"
+  page_base_url: "http://example.com:4000/v1"
 ```
 
 *Note*: The resulting URLs will use the JSON-API recommended `page` query
 param.
 
 Example URL:
-`http://example.com:4000/v1/posts?page[page]=2&page[page-size]=50`
+`http://example.com:4000/v1/posts?page[number]=2&page[size]=50`
 
 ### Meta Data
 
