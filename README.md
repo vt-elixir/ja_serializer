@@ -424,7 +424,10 @@ render conn, "index.json-api", data: page, opts: [base_url: "http://example.com/
 ```
 
 You can also configure `ja_serializer` to use a global default URL
-base for all links.
+base for all pagination links. This setting does not apply to other links,
+such as those defined with `location` or a relationship's `links` option, which
+are rendered exactly as you define them. See the "Paths and full URLs" section
+of `JaSerializer.DSL.location/1` if you need those to be full URLs.
 
 ```elixir
 config :ja_serializer,

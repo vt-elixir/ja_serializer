@@ -355,6 +355,10 @@ defmodule JaSerializer.DSL do
   When an atom is passed in, it is called as a function on the serializer with
   the struct and conn passed in. The function should return a full path/url.
 
+  Strings are used as written, apart from filling in `:id`-style segments. The
+  `page_base_url` config only applies to pagination links, so use a full URL
+  here (or a function) if you need one. See `location/1` for details.
+
   Both `related` and `self` links are supported, the default `link` creates a
   related link:
 

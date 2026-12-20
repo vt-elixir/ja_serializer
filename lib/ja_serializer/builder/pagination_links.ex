@@ -34,10 +34,15 @@ defmodule JaSerializer.Builder.PaginationLinks do
 
       config :ja_serializer,
         page_key: "page",
-        page_base_url: "https://example.com/posts"
+        page_base_url: "https://example.com",
         page_number_key: "offset",
         page_size_key: "limit",
-        page_number_origin: 0,
+        page_number_origin: 0
+
+  `page_base_url` is prepended to the request path, so it should not end with a
+  slash. It only applies to pagination links; other links, such as those
+  defined with `location` or a relationship's `links` option, are rendered as
+  you define them.
 
   The defaults are:
 
